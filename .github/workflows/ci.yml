@@ -37,8 +37,23 @@ jobs:
         run: mypy
       - name: Test
         run: pytest --cov --cov-report=xml
-      - name: Audit dependencies
-        run: pip-audit --skip-editable
+
+  audit:
+    name: Dependency audit (runtime dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exactly what users install
+        run: |
+          python -m venv /tmp/runtime
+          /tmp/runtime/bin/pip install --upgrade pip setuptools
+          /tmp/runtime/bin/pip install ".[all]"
+          /tmp/runtime/bin/pip freeze --exclude-editable | grep -v '^agent-guardrails' > runtime-requirements.txt
+      - run: pip install pip-audit
+      - run: pip-audit -r runtime-requirements.txt --no-deps --disable-pip --progress-spinner off
 
   helm:
     name: Helm chart
