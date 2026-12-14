@@ -1,0 +1,76 @@
+version: 1
+name: payments
+protocol: mcp
+public_paths:
+- /.well-known/agent-card.json
+- /.well-known/agent.json
+- /healthz
+- /readyz
+max_body_bytes: 1048576
+client_ip:
+  source: peer
+  trusted_hops: 1
+rules:
+- id: ip-allow
+  match:
+    methods: []
+    tools: []
+  ip_filter:
+    allow:
+    - 203.0.113.10/32
+    - 10.20.0.0/16
+    deny: []
+- id: header-x-tenant-id
+  match:
+    methods: []
+    tools: []
+  require_headers:
+    x-tenant-id:
+    - contoso
+    - fabrikam
+- id: validate-jwt
+  match:
+    methods: []
+    tools: []
+  jwt:
+    issuers:
+    - https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0
+    audiences:
+    - api://payments-mcp
+    algorithms:
+    - RS256
+    openid_config_url: https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0/.well-known/openid-configuration
+    public_keys: []
+    header: authorization
+    scheme: Bearer
+    required_claims:
+      roles: Payments.Agent
+    require:
+    - exp
+    leeway_seconds: 60.0
+    jwks_cache_seconds: 300
+- id: rate-limit
+  match:
+    methods: []
+    tools: []
+  rate_limit:
+    requests: 100
+    per_seconds: 60.0
+    key: principal
+- id: rate-limit-transfer_funds
+  match:
+    methods: []
+    tools:
+    - transfer_funds
+  rate_limit:
+    requests: 5
+    per_seconds: 60.0
+    key: principal
+- id: rate-limit-by-key
+  match:
+    methods: []
+    tools: []
+  rate_limit:
+    requests: 1000
+    per_seconds: 3600.0
+    key: ip

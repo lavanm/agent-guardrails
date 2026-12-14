@@ -1,0 +1,109 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-guardrails"
+dynamic = ["version"]
+description = "Policy-guided guardrails for MCP and A2A, imported from your Azure APIM and MuleSoft gateway policies."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Lavan kumar Muppalla" }]
+keywords = ["mcp", "a2a", "ai-agents", "guardrails", "api-gateway", "azure-apim", "mulesoft", "security"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+  "Typing :: Typed",
+]
+dependencies = [
+  "pydantic>=2.6,<3",
+  "PyYAML>=6.0",
+  "PyJWT[crypto]>=2.8,<3",
+  "defusedxml>=0.7",
+  "anyio>=4.0",
+]
+
+[project.optional-dependencies]
+proxy = ["httpx>=0.27", "uvicorn[standard]>=0.30"]
+redis = ["redis>=5.0"]
+otel = ["opentelemetry-api>=1.24"]
+all = ["agent-guardrails[proxy,redis,otel]"]
+dev = [
+  "agent-guardrails[all]",
+  "pytest>=8",
+  "pytest-cov>=5",
+  "fakeredis>=2.23",
+  "mcp>=1.10",
+  "mypy>=1.10",
+  "ruff>=0.6",
+  "types-PyYAML",
+  "types-defusedxml",
+  "pip-audit>=2.7",
+]
+
+[project.scripts]
+agent-guardrails = "agent_guardrails.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/lavanm/agent-guardrails"
+Documentation = "https://github.com/lavanm/agent-guardrails/tree/main/docs"
+Issues = "https://github.com/lavanm/agent-guardrails/issues"
+Changelog = "https://github.com/lavanm/agent-guardrails/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/agent_guardrails/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_guardrails"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error", "ignore::DeprecationWarning:websockets.*", "ignore::DeprecationWarning:uvicorn.*"]
+
+[tool.coverage.run]
+source = ["agent_guardrails"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "\\.\\.\\."]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["agent_guardrails"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["fakeredis.*", "opentelemetry.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "PT"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "E501"]
+"examples/**" = ["S101", "S104"]

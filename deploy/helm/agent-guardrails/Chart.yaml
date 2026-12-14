@@ -1,0 +1,9 @@
+apiVersion: v2
+name: agent-guardrails
+description: Policy-guided guardrails for MCP and A2A servers, imported from Azure APIM and MuleSoft gateway policies.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords: [mcp, a2a, ai-agents, guardrails, security]
+home: https://github.com/lavanm/agent-guardrails
+sources: [https://github.com/lavanm/agent-guardrails]

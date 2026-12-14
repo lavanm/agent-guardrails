@@ -1,0 +1,15 @@
+{{- if not .Values.existingPolicyConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agent-guardrails.policyConfigMap" . }}
+  labels:
+    {{- include "agent-guardrails.labels" . | nindent 4 }}
+data:
+  policy.yaml: |
+    {{- if kindIs "string" .Values.policy }}
+    {{- .Values.policy | nindent 4 }}
+    {{- else }}
+    {{- toYaml .Values.policy | nindent 4 }}
+    {{- end }}
+{{- end }}

@@ -1,0 +1,52 @@
+<!--
+  Example API-scope Azure API Management policy for a payments API that is also
+  exposed to AI agents as an MCP server. Import it with:
+
+    agent-guardrails import apim examples/apim/payments-api-policy.xml -o guardrails.yaml
+-->
+<policies>
+  <inbound>
+    <base />
+    <ip-filter action="allow">
+      <address>203.0.113.10</address>
+      <address-range from="10.20.0.0" to="10.20.255.255" />
+    </ip-filter>
+    <check-header name="X-Tenant-Id" failed-check-httpcode="403" failed-check-error-message="Unknown tenant" ignore-case="false">
+      <value>contoso</value>
+      <value>fabrikam</value>
+    </check-header>
+    <validate-jwt header-name="Authorization" require-scheme="Bearer" failed-validation-httpcode="401" clock-skew="60">
+      <openid-config url="https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0/.well-known/openid-configuration" />
+      <audiences>
+        <audience>api://payments-mcp</audience>
+      </audiences>
+      <issuers>
+        <issuer>https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0</issuer>
+      </issuers>
+      <required-claims>
+        <claim name="roles" match="all">
+          <value>Payments.Agent</value>
+        </claim>
+      </required-claims>
+    </validate-jwt>
+    <rate-limit calls="100" renewal-period="60">
+      <api name="payments">
+        <operation name="transfer_funds" calls="5" renewal-period="60" />
+      </api>
+    </rate-limit>
+    <rate-limit-by-key calls="1000" renewal-period="3600" counter-key="@(context.Request.IpAddress)" />
+    <set-header name="X-Forwarded-Agent" exists-action="override">
+      <value>@(context.Request.Headers.GetValueOrDefault("User-Agent",""))</value>
+    </set-header>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-Powered-By" exists-action="delete" />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

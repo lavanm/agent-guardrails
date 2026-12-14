@@ -1,0 +1,15 @@
+name: Gateway policy not translated
+description: An APIM or MuleSoft policy that should map to a guardrail but does not
+labels: [importer]
+body:
+  - type: dropdown
+    id: source
+    attributes: {label: Source, options: [Azure APIM, MuleSoft Flex Gateway, Other]}
+    validations: {required: true}
+  - type: textarea
+    id: snippet
+    attributes: {label: Policy snippet (secrets removed), render: yaml}
+    validations: {required: true}
+  - type: textarea
+    id: finding
+    attributes: {label: Finding reported by agent-guardrails import}
