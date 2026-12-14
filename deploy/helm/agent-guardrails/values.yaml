@@ -1,0 +1,80 @@
+# -- URL of the MCP or A2A server the guardrail protects (required).
+upstream: ""
+# -- Seconds to wait for the upstream (long-running agent tasks may need more).
+upstreamTimeoutSeconds: 300
+
+image:
+  repository: ghcr.io/lavanm/agent-guardrails
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# -- Guardrail policy (the same YAML that `agent-guardrails import` produces).
+policy:
+  name: example
+  protocol: mcp
+  rules:
+    - id: require-jwt
+      jwt:
+        openid_config_url: https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration
+        issuers: ["https://login.microsoftonline.com/<tenant-id>/v2.0"]
+        audiences: ["api://<your-mcp-app>"]
+    - id: per-agent-limit
+      rate_limit: {requests: 60, per_seconds: 60, key: principal}
+# -- Use an existing ConfigMap with a `policy.yaml` key instead of `policy`.
+existingPolicyConfigMap: ""
+
+# -- Share rate limits across replicas. Strongly recommended when replicaCount > 1.
+redis:
+  url: ""                 # e.g. redis://redis-master:6379/0
+  existingSecret: ""      # Secret holding the URL (takes precedence over url)
+  existingSecretKey: url
+
+# -- Extra environment variables, e.g. AGENT_GUARDRAILS_JWT_SECRET from a Secret.
+env: []
+envFrom: []
+
+replicaCount: 2
+logLevel: info
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {memory: 256Mi}
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}

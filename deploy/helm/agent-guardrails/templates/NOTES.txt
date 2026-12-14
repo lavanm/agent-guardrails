@@ -1,0 +1,11 @@
+agent-guardrails is protecting {{ .Values.upstream }}.
+
+Point MCP/A2A clients at:
+  http://{{ include "agent-guardrails.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+
+{{- if and (gt (int .Values.replicaCount) 1) (not (or .Values.redis.url .Values.redis.existingSecret)) }}
+
+WARNING: {{ .Values.replicaCount }} replicas without Redis: each replica keeps its own
+rate-limit counters, so effective limits are {{ .Values.replicaCount }}x the policy values.
+Set redis.url or redis.existingSecret.
+{{- end }}

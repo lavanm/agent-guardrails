@@ -1,0 +1,16 @@
+name: Bug report
+description: Something does not behave as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: Include the policy (redact secrets) and the request.}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What you expected}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: agent-guardrails version, placeholder: "0.1.0"}
+    validations: {required: true}

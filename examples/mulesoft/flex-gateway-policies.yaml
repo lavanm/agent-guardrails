@@ -1,0 +1,67 @@
+# Example MuleSoft Flex Gateway (Local Mode) declarative configuration for an
+# orders API that AI agents now reach over A2A. Import it with:
+#
+#   agent-guardrails import mulesoft examples/mulesoft/flex-gateway-policies.yaml --protocol a2a
+---
+apiVersion: gateway.mulesoft.com/v1alpha1
+kind: ApiInstance
+metadata:
+  name: orders-api
+spec:
+  address: http://0.0.0.0:8081
+  services:
+    orders:
+      address: http://orders-agent:9000/
+  policies:
+    - policyRef:
+        name: ip-allowlist-flex
+      config:
+        ips:
+          - "192.168.1.1"
+          - "192.168.3.1/30"
+          - "10.40"
+    - policyRef:
+        name: jwt-validation-flex
+      config:
+        jwtOrigin: httpBearerAuthenticationHeader
+        signingMethod: rsa
+        signingKeyLength: 256
+        jwtKeyOrigin: jwks
+        jwksUrl: https://idp.example.com/.well-known/jwks.json
+        jwksServiceTimeToLive: 60
+        skipClientIdValidation: true
+        validateAudClaim: true
+        mandatoryAudClaim: true
+        supportedAudiences: "orders-agent, orders-agent-staging"
+        mandatoryExpClaim: true
+        mandatoryNbfClaim: false
+        validateCustomClaim: true
+        mandatoryCustomClaims:
+          - key: scope
+            value: orders:write
+          - key: tenant
+            value: "#[vars.tenant]"
+    - policyRef:
+        name: rate-limiting-flex
+      config:
+        rateLimits:
+          - maximumRequests: 20
+            timePeriodInMilliseconds: 60000
+          - maximumRequests: 500
+            timePeriodInMilliseconds: 3600000
+        keySelector: "#[attributes.headers['x-agent-id']]"
+        exposeHeaders: true
+        clusterizable: true
+    - policyRef:
+        name: client-id-enforcement-flex
+      config:
+        clientIdExpression: "#[attributes.headers['client_id']]"
+---
+apiVersion: gateway.mulesoft.com/v1alpha1
+kind: Configuration
+metadata:
+  name: shared-storage-redis
+spec:
+  sharedStorage:
+    redis:
+      address: redis:6379
