@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - run: helm lint deploy/helm/agent-guardrails --set upstream=http://mcp:8000
       - run: helm template ci deploy/helm/agent-guardrails --set upstream=http://mcp:8000 --set redis.url=redis://redis:6379 > /dev/null
       - name: Policy passed as a file renders as valid YAML
