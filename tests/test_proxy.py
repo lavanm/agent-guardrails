@@ -5,8 +5,8 @@ from typing import Any
 import httpx
 import pytest
 
-from agent_guardrails import GuardrailMiddleware, Policy
-from agent_guardrails.proxy import ReverseProxy, create_proxy_app
+from gateway_guardrails import GuardrailMiddleware, Policy
+from gateway_guardrails.proxy import ReverseProxy, create_proxy_app
 
 
 class Upstream:

@@ -209,8 +209,8 @@ class _Translator:
 
         origin = config.get("jwtKeyOrigin", "text")
         if method == "hmac":
-            jwt["hmac_secret_env"] = "AGENT_GUARDRAILS_JWT_SECRET"  # noqa: S105 - env var name, not a secret
-            self.b.finding(path, FindingStatus.MANUAL, "the HMAC key was not copied: set AGENT_GUARDRAILS_JWT_SECRET")
+            jwt["hmac_secret_env"] = "GATEWAY_GUARDRAILS_JWT_SECRET"  # noqa: S105 - env var name, not a secret
+            self.b.finding(path, FindingStatus.MANUAL, "the HMAC key was not copied: set GATEWAY_GUARDRAILS_JWT_SECRET")
         elif origin == "jwks":
             if not config.get("jwksUrl"):
                 self.b.finding(path, FindingStatus.UNSUPPORTED, "jwksUrl is missing; policy not translated")

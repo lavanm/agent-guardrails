@@ -1,20 +1,23 @@
-# agent-guardrails
+# gateway-guardrails
 
 [![CI](https://github.com/lavanm/agent-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/lavanm/agent-guardrails/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/lavanm/agent-guardrails/actions/workflows/codeql.yml/badge.svg)](https://github.com/lavanm/agent-guardrails/actions/workflows/codeql.yml)
-[![PyPI](https://img.shields.io/pypi/v/agent-guardrails)](https://pypi.org/project/agent-guardrails/)
-[![Python](https://img.shields.io/pypi/pyversions/agent-guardrails)](https://pypi.org/project/agent-guardrails/)
+[![PyPI](https://img.shields.io/pypi/v/gateway-guardrails)](https://pypi.org/project/gateway-guardrails/)
+[![Python](https://img.shields.io/pypi/pyversions/gateway-guardrails)](https://pypi.org/project/gateway-guardrails/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **Bring the API-gateway policies you already trust to your AI agents.**
 
-`agent-guardrails` translates **Azure API Management** and **MuleSoft Flex Gateway** policies
+The Python package is `gateway-guardrails` on PyPI. The container image and Helm chart are
+published as `agent-guardrails`.
+
+`gateway-guardrails` translates **Azure API Management** and **MuleSoft Flex Gateway** policies
 into guardrails for **MCP** servers and **A2A** agents, and enforces them on every JSON-RPC
 call: per tool, per method, per authenticated agent.
 
 ```bash
-pip install agent-guardrails
-agent-guardrails import apim payments-api-policy.xml -o guardrails.yaml
+pip install gateway-guardrails
+gateway-guardrails import apim payments-api-policy.xml -o guardrails.yaml
 ```
 
 ```text
@@ -37,13 +40,13 @@ those controls rarely follow:
 - Every MCP and A2A request is `POST /mcp` (or `POST /`) with a JSON-RPC body, so
   path-based gateway rules cannot tell `get_balance` from `transfer_funds`.
 
-`agent-guardrails` keeps one source of truth (your gateway policy), makes the translation
+`gateway-guardrails` keeps one source of truth (your gateway policy), makes the translation
 reviewable (a finding for every element, and CI fails on anything not enforced), and
 enforces it where agents actually connect.
 
 ```mermaid
 flowchart LR
-    APIM["Azure APIM<br/>policy XML"] --> IMP["agent-guardrails import"]
+    APIM["Azure APIM<br/>policy XML"] --> IMP["gateway-guardrails import"]
     MULE["MuleSoft Flex<br/>Gateway YAML"] --> IMP
     IMP --> POL[("guardrails.yaml")]
     IMP --> F{{"findings<br/>exact · approximate · manual · unsupported"}}
@@ -80,9 +83,9 @@ flowchart LR
 From a gateway policy:
 
 ```bash
-agent-guardrails import apim policy.xml -o guardrails.yaml                  # API scope
-agent-guardrails import apim op.xml --tool transfer_funds -o op.yaml        # operation scope
-agent-guardrails import mulesoft flex-gateway.yaml --protocol a2a -o guardrails.yaml
+gateway-guardrails import apim policy.xml -o guardrails.yaml                  # API scope
+gateway-guardrails import apim op.xml --tool transfer_funds -o op.yaml        # operation scope
+gateway-guardrails import mulesoft flex-gateway.yaml --protocol a2a -o guardrails.yaml
 ```
 
 Or by hand:
@@ -102,7 +105,7 @@ rules:
     rate_limit: {requests: 5, per_seconds: 60, key: principal}
 ```
 
-`agent-guardrails validate guardrails.yaml` checks it. Full schema: [policy reference](docs/policy-reference.md).
+`gateway-guardrails validate guardrails.yaml` checks it. Full schema: [policy reference](docs/policy-reference.md).
 
 ### 2. Enforce it
 
@@ -110,7 +113,7 @@ rules:
 
 ```python
 from mcp.server.mcpserver import MCPServer
-from agent_guardrails import GuardrailMiddleware
+from gateway_guardrails import GuardrailMiddleware
 
 server = MCPServer("payments")
 
@@ -142,7 +145,7 @@ Denied calls get a JSON-RPC error that names the rule:
 
 ## Use it from a coding agent
 
-[`skills/agent-guardrails/SKILL.md`](skills/agent-guardrails/SKILL.md) teaches coding agents
+[`skills/gateway-guardrails/SKILL.md`](skills/gateway-guardrails/SKILL.md) teaches coding agents
 (Claude Code and others that support skills) to find your gateway policies, import them,
 resolve the findings with you, wire in the middleware or sidecar, and add tests.
 

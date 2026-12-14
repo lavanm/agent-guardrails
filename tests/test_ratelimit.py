@@ -3,7 +3,7 @@ from __future__ import annotations
 import fakeredis
 import pytest
 
-from agent_guardrails.ratelimit import InMemoryRateLimiter, RedisRateLimiter
+from gateway_guardrails.ratelimit import InMemoryRateLimiter, RedisRateLimiter
 
 
 class Clock:

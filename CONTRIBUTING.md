@@ -24,7 +24,7 @@ pytest --cov
 
 ## Releasing (maintainers)
 
-1. Update `__version__` in `src/agent_guardrails/__init__.py`, `version`/`appVersion` in the Helm
+1. Update `__version__` in `src/gateway_guardrails/__init__.py`, `version`/`appVersion` in the Helm
    chart, and `CHANGELOG.md`.
 2. Tag `vX.Y.Z` and push the tag. The release workflow publishes to PyPI (trusted publishing),
    pushes the container image and Helm chart to GHCR, and creates the GitHub release.

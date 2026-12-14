@@ -12,5 +12,5 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: agent-guardrails version, placeholder: "0.1.0"}
+    attributes: {label: gateway-guardrails version, placeholder: "0.1.0"}
     validations: {required: true}

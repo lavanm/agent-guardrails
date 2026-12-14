@@ -1,6 +1,6 @@
 # Architecture
 
-This document is for engineers who operate, extend, or review `agent-guardrails`.
+This document is for engineers who operate, extend, or review `gateway-guardrails`.
 
 ## Problem
 
@@ -15,7 +15,7 @@ not follow:
   request as `POST /mcp` or `POST /` with a JSON-RPC body, so path-based policies cannot
   tell `transfer_funds` from `get_balance`.
 
-`agent-guardrails` closes that gap. It **translates the gateway policies you already have**
+`gateway-guardrails` closes that gap. It **translates the gateway policies you already have**
 into a protocol-aware guardrail policy and **enforces it on each JSON-RPC call**: per
 tool, per method, and per authenticated agent.
 
@@ -29,7 +29,7 @@ flowchart LR
     end
 
     subgraph Build["Build time (CI)"]
-        IMP["agent-guardrails import<br/>+ findings report"]
+        IMP["gateway-guardrails import<br/>+ findings report"]
         POL[("guardrails.yaml<br/>versioned policy")]
         REVIEW{{"Review findings<br/>--fail-on unsupported"}}
     end
@@ -59,7 +59,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    subgraph pkg["agent_guardrails"]
+    subgraph pkg["gateway_guardrails"]
         direction TB
         CLI["cli.py<br/>import · validate · serve"]
         subgraph importers["importers/"]

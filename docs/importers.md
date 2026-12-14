@@ -1,9 +1,9 @@
 # Importers
 
 ```bash
-agent-guardrails import apim     policy.xml          -o guardrails.yaml
-agent-guardrails import apim     operation.xml       --tool transfer_funds   # operation-scope policy
-agent-guardrails import mulesoft flex-gateway.yaml   --protocol a2a
+gateway-guardrails import apim     policy.xml          -o guardrails.yaml
+gateway-guardrails import apim     operation.xml       --tool transfer_funds   # operation-scope policy
+gateway-guardrails import mulesoft flex-gateway.yaml   --protocol a2a
 ```
 
 Every source element produces one or more findings, printed to stderr:

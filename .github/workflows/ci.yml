@@ -51,7 +51,7 @@ jobs:
           python -m venv /tmp/runtime
           /tmp/runtime/bin/pip install --upgrade pip setuptools
           /tmp/runtime/bin/pip install ".[all]"
-          /tmp/runtime/bin/pip freeze --exclude-editable | grep -v '^agent-guardrails' > runtime-requirements.txt
+          /tmp/runtime/bin/pip freeze --exclude-editable | grep -v '^gateway-guardrails' > runtime-requirements.txt
       - run: pip install pip-audit
       - run: pip-audit -r runtime-requirements.txt --no-deps --disable-pip --progress-spinner off
 
@@ -81,7 +81,7 @@ jobs:
         with:
           context: .
           load: true
-          tags: agent-guardrails:ci
+          tags: gateway-guardrails:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Run sidecar and check it enforces the policy
@@ -95,7 +95,7 @@ jobs:
           POLICY
           docker run -d --name guardrail -p 8080:8080 \
             -v /tmp/policy.yaml:/etc/agent-guardrails/policy.yaml:ro \
-            agent-guardrails:ci --upstream http://127.0.0.1:9
+            gateway-guardrails:ci --upstream http://127.0.0.1:9
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 1; done
           status=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8080/mcp \
             -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')

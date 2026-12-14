@@ -16,7 +16,7 @@ uvicorn = pytest.importorskip("uvicorn")
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-from agent_guardrails import GuardrailMiddleware, Policy  # noqa: E402
+from gateway_guardrails import GuardrailMiddleware, Policy  # noqa: E402
 
 from .conftest import AUDIENCE, ISSUER, TokenFactory  # noqa: E402
 

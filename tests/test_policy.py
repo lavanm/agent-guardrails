@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from agent_guardrails.policy import Policy
+from gateway_guardrails.policy import Policy
 
 BASE = {"name": "svc", "protocol": "mcp"}
 

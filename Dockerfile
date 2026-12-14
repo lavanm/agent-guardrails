@@ -15,7 +15,7 @@ RUN python -m venv /opt/venv \
  && /opt/venv/bin/pip install ".[proxy,redis,otel]"
 
 FROM python:${PYTHON_VERSION}-slim AS runtime
-LABEL org.opencontainers.image.title="agent-guardrails" \
+LABEL org.opencontainers.image.title="gateway-guardrails" \
       org.opencontainers.image.description="Policy-guided guardrails for MCP and A2A" \
       org.opencontainers.image.source="https://github.com/lavanm/agent-guardrails" \
       org.opencontainers.image.licenses="Apache-2.0"
@@ -27,4 +27,4 @@ USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
   CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).status == 200 else 1)"]
-ENTRYPOINT ["agent-guardrails", "serve", "--policy", "/etc/agent-guardrails/policy.yaml", "--port", "8080"]
+ENTRYPOINT ["gateway-guardrails", "serve", "--policy", "/etc/agent-guardrails/policy.yaml", "--port", "8080"]

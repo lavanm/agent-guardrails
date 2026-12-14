@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
-from agent_guardrails import GuardrailMiddleware, InMemoryRateLimiter, Policy
+from gateway_guardrails import GuardrailMiddleware, InMemoryRateLimiter, Policy
 
 from .conftest import AUDIENCE, ISSUER, TokenFactory
 
@@ -237,7 +237,7 @@ async def test_audit_event_is_structured_and_has_no_token(
 ) -> None:
     mw, _ = build([jwt_rule])
     token = make_token(sub="alice")
-    with caplog.at_level(logging.INFO, logger="agent_guardrails.audit"):
+    with caplog.at_level(logging.INFO, logger="gateway_guardrails.audit"):
         async with client(mw) as c:
             await c.post("/mcp", json=call_tool("get_balance"), headers={"authorization": f"Bearer {token}"})
     event = json.loads(caplog.records[-1].message)

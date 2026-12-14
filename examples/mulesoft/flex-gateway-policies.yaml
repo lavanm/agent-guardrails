@@ -1,7 +1,7 @@
 # Example MuleSoft Flex Gateway (Local Mode) declarative configuration for an
 # orders API that AI agents now reach over A2A. Import it with:
 #
-#   agent-guardrails import mulesoft examples/mulesoft/flex-gateway-policies.yaml --protocol a2a
+#   gateway-guardrails import mulesoft examples/mulesoft/flex-gateway-policies.yaml --protocol a2a
 ---
 apiVersion: gateway.mulesoft.com/v1alpha1
 kind: ApiInstance

@@ -50,17 +50,17 @@ spec:
             - {{ .Values.logLevel | quote }}
             {{- if or .Values.redis.url .Values.redis.existingSecret }}
             - --redis-url
-            - $(AGENT_GUARDRAILS_REDIS_URL)
+            - $(GATEWAY_GUARDRAILS_REDIS_URL)
             {{- end }}
           env:
             {{- if .Values.redis.existingSecret }}
-            - name: AGENT_GUARDRAILS_REDIS_URL
+            - name: GATEWAY_GUARDRAILS_REDIS_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.redis.existingSecret }}
                   key: {{ .Values.redis.existingSecretKey }}
             {{- else if .Values.redis.url }}
-            - name: AGENT_GUARDRAILS_REDIS_URL
+            - name: GATEWAY_GUARDRAILS_REDIS_URL
               value: {{ .Values.redis.url | quote }}
             {{- end }}
             {{- with .Values.env }}

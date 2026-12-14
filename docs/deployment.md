@@ -4,7 +4,7 @@
 
 ```python
 from mcp.server.mcpserver import MCPServer
-from agent_guardrails import GuardrailMiddleware, RedisRateLimiter
+from gateway_guardrails import GuardrailMiddleware, RedisRateLimiter
 
 server = MCPServer("payments")
 # ... @server.tool() definitions ...
@@ -24,7 +24,7 @@ The same wrapper works for A2A servers built with the A2A Python SDK, or any oth
 ```bash
 docker run -p 8080:8080 \
   -v "$PWD/guardrails.yaml:/etc/agent-guardrails/policy.yaml:ro" \
-  -e AGENT_GUARDRAILS_JWT_SECRET \
+  -e GATEWAY_GUARDRAILS_JWT_SECRET \
   ghcr.io/lavanm/agent-guardrails:0.1.0 \
   --upstream http://mcp-server:8000 --redis-url redis://redis:6379/0
 ```
@@ -48,7 +48,7 @@ without `upstream`, and prints a warning when several replicas run without Redis
 
 ## Production checklist
 
-- [ ] `agent-guardrails import … --fail-on unsupported` runs in CI, and the findings were reviewed.
+- [ ] `gateway-guardrails import … --fail-on unsupported` runs in CI, and the findings were reviewed.
 - [ ] Secrets referenced by `hmac_secret_env` come from a secret store, never from the policy file.
 - [ ] More than one replica uses `--redis-url` (otherwise limits multiply by the replica count).
 - [ ] `client_ip.source: x-forwarded-for` only when you control the proxies, with `trusted_hops` set to their number.
@@ -57,6 +57,6 @@ without `upstream`, and prints a warning when several replicas run without Redis
 
 ## Observability
 
-Every decision is logged as JSON on the `agent_guardrails.audit` logger (allowed at INFO, denied at
-WARNING). With `opentelemetry-api` installed (`pip install 'agent-guardrails[otel]'`), the same
+Every decision is logged as JSON on the `gateway_guardrails.audit` logger (allowed at INFO, denied at
+WARNING). With `opentelemetry-api` installed (`pip install 'gateway-guardrails[otel]'`), the same
 fields are added to the active span as `guardrail.*` attributes.

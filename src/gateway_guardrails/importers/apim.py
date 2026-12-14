@@ -315,12 +315,12 @@ class _Translator:
             )
             symmetric = False
         if symmetric:
-            jwt["hmac_secret_env"] = "AGENT_GUARDRAILS_JWT_SECRET"  # noqa: S105 - env var name, not a secret
+            jwt["hmac_secret_env"] = "GATEWAY_GUARDRAILS_JWT_SECRET"  # noqa: S105 - env var name, not a secret
             jwt["algorithms"] = ["HS256"]
             self.b.finding(
                 path,
                 FindingStatus.MANUAL,
-                "symmetric signing key was not copied: set AGENT_GUARDRAILS_JWT_SECRET to the decoded key "
+                "symmetric signing key was not copied: set GATEWAY_GUARDRAILS_JWT_SECRET to the decoded key "
                 "and adjust algorithms if it is not HS256",
             )
             return True

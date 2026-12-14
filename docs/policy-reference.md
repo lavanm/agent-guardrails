@@ -1,6 +1,6 @@
 # Policy reference
 
-A policy is a YAML document. Validate it with `agent-guardrails validate guardrails.yaml`.
+A policy is a YAML document. Validate it with `gateway-guardrails validate guardrails.yaml`.
 
 ```yaml
 version: 1                    # required to be 1

@@ -6,8 +6,8 @@ import jwt as pyjwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from agent_guardrails.jwt_auth import AuthError, JwtVerifier
-from agent_guardrails.policy import JwtAuth
+from gateway_guardrails.jwt_auth import AuthError, JwtVerifier
+from gateway_guardrails.policy import JwtAuth
 
 from .conftest import AUDIENCE, ISSUER, TokenFactory
 

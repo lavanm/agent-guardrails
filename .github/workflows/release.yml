@@ -18,7 +18,7 @@ jobs:
           python-version: "3.12"
       - name: Check tag matches package version
         run: |
-          version=$(python -c "import re;print(re.search(r'__version__ = \"(.+)\"', open('src/agent_guardrails/__init__.py').read()).group(1))")
+          version=$(python -c "import re;print(re.search(r'__version__ = \"(.+)\"', open('src/gateway_guardrails/__init__.py').read()).group(1))")
           test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v${version}"; exit 1; }
       - run: pip install build twine
       - run: python -m build
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/agent-guardrails/
+      url: https://pypi.org/project/gateway-guardrails/
     permissions:
       id-token: write   # PyPI trusted publishing: no API token is stored anywhere
     steps:
@@ -90,7 +90,7 @@ jobs:
         run: |
           helm package deploy/helm/agent-guardrails
           echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
-          helm push agent-guardrails-*.tgz "oci://ghcr.io/${{ github.repository_owner }}/charts"
+          helm push gateway-guardrails-*.tgz "oci://ghcr.io/${{ github.repository_owner }}/charts"
 
   github-release:
     name: GitHub release

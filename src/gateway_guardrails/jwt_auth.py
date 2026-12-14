@@ -28,7 +28,7 @@ class AuthError(Exception):
 
 
 class JwtVerifier:
-    """Validates a token against one :class:`~agent_guardrails.policy.JwtAuth` control."""
+    """Validates a token against one :class:`~gateway_guardrails.policy.JwtAuth` control."""
 
     def __init__(self, config: JwtAuth, *, env: Mapping[str, str] | None = None) -> None:
         self.config = config

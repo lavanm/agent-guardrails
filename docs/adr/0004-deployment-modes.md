@@ -14,7 +14,7 @@ Ship the same engine two ways:
 
 1. **Middleware**: `GuardrailMiddleware(app, policy)` wraps any ASGI app in-process.
    No extra network hop.
-2. **Sidecar**: `agent-guardrails serve` (container image and Helm chart) runs a
+2. **Sidecar**: `gateway-guardrails serve` (container image and Helm chart) runs a
    streaming reverse proxy in front of any HTTP server.
 
 ## Consequences

@@ -80,7 +80,7 @@ class RedisRateLimiter:
         self,
         redis: Redis,
         *,
-        prefix: str = "agent-guardrails",
+        prefix: str = "gateway-guardrails",
         clock: Callable[[], float] = time.time,
     ) -> None:
         self._redis = redis
@@ -92,7 +92,7 @@ class RedisRateLimiter:
         try:
             from redis.asyncio import Redis
         except ImportError as exc:  # pragma: no cover - exercised only without the extra
-            raise RuntimeError("Redis support requires: pip install 'agent-guardrails[redis]'") from exc
+            raise RuntimeError("Redis support requires: pip install 'gateway-guardrails[redis]'") from exc
         return cls(Redis.from_url(url), **kwargs)  # type: ignore[arg-type]
 
     async def hit(self, key: str, limit: int, window_seconds: float) -> RateLimitResult:

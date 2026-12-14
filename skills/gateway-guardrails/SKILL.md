@@ -1,11 +1,11 @@
 ---
-name: agent-guardrails
+name: gateway-guardrails
 description: Add policy-guided guardrails (JWT auth, IP filters, header checks, per-tool rate limits) to an MCP server or A2A agent, importing existing Azure APIM or MuleSoft Flex Gateway policies when the project has them. Use when someone asks to secure, rate-limit, or govern an MCP or A2A endpoint, or to carry API-gateway policies over to AI agents.
 ---
 
-# Adding agent-guardrails to a project
+# Adding gateway-guardrails to a project
 
-`agent-guardrails` enforces a YAML policy on every JSON-RPC call to an MCP server or A2A
+`gateway-guardrails` enforces a YAML policy on every JSON-RPC call to an MCP server or A2A
 agent. It can generate that policy from Azure API Management policy XML or MuleSoft Flex
 Gateway declarative YAML. Follow these steps in order.
 
@@ -22,21 +22,21 @@ Find out, from the code and the person:
 
 ## 2. Create the policy
 
-Install: `pip install 'agent-guardrails[proxy,redis]'`.
+Install: `pip install 'gateway-guardrails[proxy,redis]'`.
 
 **With gateway policies**, import them and read every finding:
 
 ```bash
-agent-guardrails import apim path/to/policy.xml --name <service> -o guardrails.yaml
-agent-guardrails import apim path/to/operation.xml --tool <tool_name> -o op.yaml   # operation scope
-agent-guardrails import mulesoft path/to/flex.yaml --protocol a2a -o guardrails.yaml
+gateway-guardrails import apim path/to/policy.xml --name <service> -o guardrails.yaml
+gateway-guardrails import apim path/to/operation.xml --tool <tool_name> -o op.yaml   # operation scope
+gateway-guardrails import mulesoft path/to/flex.yaml --protocol a2a -o guardrails.yaml
 ```
 
 Exit code 3 means at least one `unsupported` finding. Do not hide it with `--fail-on never`
 in CI. Report each `unsupported` and `manual` finding to the person and resolve it:
 
 - `manual` HMAC key: the importer never copies secrets. The policy references
-  `AGENT_GUARDRAILS_JWT_SECRET`; tell the person to load it from their secret store.
+  `GATEWAY_GUARDRAILS_JWT_SECRET`; tell the person to load it from their secret store.
 - `manual` `<base/>`: the parent scope (product/global policy) must be imported too.
 - `approximate` tool scope: confirm MCP tool names equal the APIM operation names.
 
@@ -56,14 +56,14 @@ rules:
     rate_limit: {requests: 10, per_seconds: 60, key: principal}
 ```
 
-Always run `agent-guardrails validate guardrails.yaml`.
+Always run `gateway-guardrails validate guardrails.yaml`.
 
 ## 3. Wire it in
 
 **Python ASGI** (MCP Python SDK v2 shown; works for any ASGI app):
 
 ```python
-from agent_guardrails import GuardrailMiddleware, RedisRateLimiter
+from gateway_guardrails import GuardrailMiddleware, RedisRateLimiter
 app = GuardrailMiddleware(server.streamable_http_app(), "guardrails.yaml",
                           limiter=RedisRateLimiter.from_url(os.environ["REDIS_URL"]))
 ```
@@ -73,7 +73,7 @@ Use `InMemoryRateLimiter()` (the default) only for a single replica.
 **Any other server**: run the sidecar in front of it.
 
 ```bash
-agent-guardrails serve --policy guardrails.yaml --upstream http://localhost:8000 --port 8080
+gateway-guardrails serve --policy guardrails.yaml --upstream http://localhost:8000 --port 8080
 ```
 
 or the container `ghcr.io/lavanm/agent-guardrails` / Helm chart in `deploy/helm/agent-guardrails`

@@ -9,7 +9,7 @@ image:
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 
-# -- Guardrail policy (the same YAML that `agent-guardrails import` produces).
+# -- Guardrail policy (the same YAML that `gateway-guardrails import` produces).
 policy:
   name: example
   protocol: mcp
@@ -30,7 +30,7 @@ redis:
   existingSecret: ""      # Secret holding the URL (takes precedence over url)
   existingSecretKey: url
 
-# -- Extra environment variables, e.g. AGENT_GUARDRAILS_JWT_SECRET from a Secret.
+# -- Extra environment variables, e.g. GATEWAY_GUARDRAILS_JWT_SECRET from a Secret.
 env: []
 envFrom: []
 

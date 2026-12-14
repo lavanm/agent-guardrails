@@ -1,8 +1,8 @@
-"""An MCP server protected by agent-guardrails, in-process.
+"""An MCP server protected by gateway-guardrails, in-process.
 
 Run:
-    pip install 'agent-guardrails[proxy]' mcp
-    agent-guardrails import apim ../apim/payments-api-policy.xml -o guardrails.yaml --fail-on never
+    pip install 'gateway-guardrails[proxy]' mcp
+    gateway-guardrails import apim ../apim/payments-api-policy.xml -o guardrails.yaml --fail-on never
     uvicorn mcp_server_with_guardrails:app --port 8000
 """
 
@@ -12,7 +12,7 @@ import os
 
 from mcp.server.mcpserver import MCPServer
 
-from agent_guardrails import GuardrailMiddleware, InMemoryRateLimiter, RedisRateLimiter
+from gateway_guardrails import GuardrailMiddleware, InMemoryRateLimiter, RedisRateLimiter
 
 server = MCPServer("payments")
 

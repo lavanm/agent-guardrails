@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from agent_guardrails.importers import FindingStatus, ImportResult
-from agent_guardrails.importers.apim import import_apim
-from agent_guardrails.importers.mulesoft import import_mulesoft
-from agent_guardrails.policy import Policy
+from gateway_guardrails.importers import FindingStatus, ImportResult
+from gateway_guardrails.importers.apim import import_apim
+from gateway_guardrails.importers.mulesoft import import_mulesoft
+from gateway_guardrails.policy import Policy
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
@@ -64,7 +64,7 @@ def test_apim_symmetric_key_is_never_copied() -> None:
     assert secret not in output
     jwt = result.policy.rules[0].jwt
     assert jwt is not None
-    assert jwt.hmac_secret_env == "AGENT_GUARDRAILS_JWT_SECRET"
+    assert jwt.hmac_secret_env == "GATEWAY_GUARDRAILS_JWT_SECRET"
     assert jwt.require == []  # require-expiration-time="false" is preserved
     assert FindingStatus.MANUAL in statuses(result, "inbound/validate-jwt")
 

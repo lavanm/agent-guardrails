@@ -2,7 +2,7 @@
   Example API-scope Azure API Management policy for a payments API that is also
   exposed to AI agents as an MCP server. Import it with:
 
-    agent-guardrails import apim examples/apim/payments-api-policy.xml -o guardrails.yaml
+    gateway-guardrails import apim examples/apim/payments-api-policy.xml -o guardrails.yaml
 -->
 <policies>
   <inbound>

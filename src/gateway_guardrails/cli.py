@@ -1,4 +1,4 @@
-"""Command-line interface: ``agent-guardrails import | validate | serve``."""
+"""Command-line interface: ``gateway-guardrails import | validate | serve``."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ _STATUS_ORDER = [s.value for s in FindingStatus]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="agent-guardrails",
+        prog="gateway-guardrails",
         description="Policy-guided guardrails for MCP and A2A, imported from your API gateway.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -111,7 +111,7 @@ def _serve(args: argparse.Namespace) -> int:  # pragma: no cover - exercised in 
     try:
         import uvicorn
     except ImportError:
-        sys.stderr.write("serve requires: pip install 'agent-guardrails[proxy]'\n")
+        sys.stderr.write("serve requires: pip install 'gateway-guardrails[proxy]'\n")
         return 2
     from .proxy import create_proxy_app
     from .ratelimit import RedisRateLimiter

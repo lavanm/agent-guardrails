@@ -12,4 +12,4 @@ body:
     validations: {required: true}
   - type: textarea
     id: finding
-    attributes: {label: Finding reported by agent-guardrails import}
+    attributes: {label: Finding reported by gateway-guardrails import}

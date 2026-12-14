@@ -20,4 +20,4 @@ All notable changes to this project are documented here. The format follows
 - In-memory and Redis rate limiters.
 - Structured audit events and OpenTelemetry span attributes.
 - Container image, Helm chart, CI, release, and CodeQL workflows.
-- Agent skill (`skills/agent-guardrails/SKILL.md`).
+- Agent skill (`skills/gateway-guardrails/SKILL.md`).

@@ -1,6 +1,6 @@
 """Structured audit events for every guardrail decision.
 
-Events go to the ``agent_guardrails.audit`` logger as single-line JSON. Tokens and
+Events go to the ``gateway_guardrails.audit`` logger as single-line JSON. Tokens and
 request bodies are never logged. When OpenTelemetry is installed, the decision is
 also recorded on the current span.
 """
@@ -14,7 +14,7 @@ from typing import Any
 
 from .engine import Decision, RequestContext
 
-logger = logging.getLogger("agent_guardrails.audit")
+logger = logging.getLogger("gateway_guardrails.audit")
 
 try:  # pragma: no cover - optional dependency
     from opentelemetry import trace as _otel_trace

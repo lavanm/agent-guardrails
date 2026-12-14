@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from agent_guardrails.cli import main
-from agent_guardrails.policy import Policy
+from gateway_guardrails.cli import main
+from gateway_guardrails.policy import Policy
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 APIM = EXAMPLES / "apim/payments-api-policy.xml"
