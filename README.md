@@ -11,9 +11,10 @@
 The Python package is `gateway-guardrails` on PyPI. The container image and Helm chart are
 published as `agent-guardrails`.
 
-`gateway-guardrails` translates **Azure API Management** and **MuleSoft Flex Gateway** policies
-into guardrails for **MCP** servers and **A2A** agents, and enforces them on every JSON-RPC
-call: per tool, per method, per authenticated agent.
+`gateway-guardrails` translates **Azure API Management** policies, **MuleSoft Flex Gateway**
+policies, and **MuleSoft RAML** API specifications into guardrails for **MCP** servers and
+**A2A** agents, and enforces them on every JSON-RPC call: per tool, per method, per
+authenticated agent.
 
 ```bash
 pip install gateway-guardrails
@@ -64,6 +65,8 @@ flowchart LR
   `check-header`, `rate-limit` including per-operation limits, `rate-limit-by-key`, `quota`)
   and MuleSoft Flex Gateway (`jwt-validation-flex`, `rate-limiting-flex`, `ip-allowlist-flex`,
   `ip-blocklist-flex`). See [the mapping tables](docs/importers.md).
+- **RAML 1.0 specifications**: OAuth 2.0 `securedBy` scopes per method become per-tool scope
+  checks; client-ID schemes and traits become header requirements; `!include` is never followed.
 - **Protocol-aware rules**: scope any control to MCP tools (`transfer_funds`) or JSON-RPC
   methods (`message/send`).
 - **JWT validation** via OIDC discovery, JWKS, or PEM keys, with issuer, audience, and claim
@@ -86,6 +89,7 @@ From a gateway policy:
 gateway-guardrails import apim policy.xml -o guardrails.yaml                  # API scope
 gateway-guardrails import apim op.xml --tool transfer_funds -o op.yaml        # operation scope
 gateway-guardrails import mulesoft flex-gateway.yaml --protocol a2a -o guardrails.yaml
+gateway-guardrails import raml orders-api.raml --openid-config-url <idp>/.well-known/openid-configuration -o guardrails.yaml
 ```
 
 Or by hand:

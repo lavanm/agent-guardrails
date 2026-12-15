@@ -4,6 +4,9 @@
 gateway-guardrails import apim     policy.xml          -o guardrails.yaml
 gateway-guardrails import apim     operation.xml       --tool transfer_funds   # operation-scope policy
 gateway-guardrails import mulesoft flex-gateway.yaml   --protocol a2a
+gateway-guardrails import raml     orders-api.raml \
+  --openid-config-url https://login.microsoftonline.com/<tenant>/v2.0/.well-known/openid-configuration \
+  --audience api://orders-mcp [--issuer ...] [--tool-map tools.yaml]
 ```
 
 Every source element produces one or more findings, printed to stderr:
@@ -63,6 +66,39 @@ Reads `ApiInstance` (`spec.policies`) and `PolicyBinding` resources, or a bare l
 | `http-basic-authentication-flex`, `client-id-enforcement-flex` | none | manual |
 | `rate-limiting-sla-based-flex`, other policies | none | unsupported |
 | Path/method `rules` on a policy | control applies to every call (stricter) | approximate |
+
+## MuleSoft RAML 1.0 API specifications
+
+The Flex Gateway importer reads the *policies* applied to an API. The RAML importer reads
+the *specification* itself: what the API designers declared about who may call each method.
+When the API is exposed to agents as MCP tools (one tool per resource and method), those
+declarations become per-tool guardrails.
+
+| RAML | Guardrail | Status |
+|---|---|---|
+| `securitySchemes` of type `OAuth 2.0`, applied with `securedBy` (API, resource, or method level) | a `jwt` rule for every OAuth-protected tool | exact; approximate when some methods are unsecured |
+| `securedBy: [oauth: {scopes: [orders:write]}]` on a method | `jwt` rule scoped to that tool with `required_claims: {scope: orders:write}` | exact; several scopes on one method are all required (stricter) |
+| `securedBy: [oauth, null]` (token optional) | token required | approximate (stricter) |
+| `Pass Through` / `x-…` scheme with `client_id` headers, or the `client-id-required` trait | `require_headers` on those tools | approximate: presence only; credential validation stays in API Manager |
+| `rate-limited` trait | none | manual: the numbers live in API Manager; import the Flex Gateway or APIM policy |
+| `Basic Authentication` | none | manual |
+| other custom schemes | none | unsupported |
+| `!include` | never followed | manual: inline security declarations you want translated |
+
+RAML does not record the identity provider. Pass `--openid-config-url` (and `--issuer`,
+`--audience`). Without it, the policy uses a placeholder URL that makes every OAuth-protected
+call fail closed, and a `manual` finding says so.
+
+Tool names default to `<method>_<path>` (`POST /orders/{orderId}/refunds` becomes
+`post_orders_orderid_refunds`). If your MCP server names tools differently, pass a map:
+
+```yaml
+# tools.yaml
+"POST /orders": create_order
+"DELETE /orders/{orderId}": cancel_order
+```
+
+Map entries that match no method in the specification are reported, so renames do not drift silently.
 
 ## What "approximate" means in practice
 

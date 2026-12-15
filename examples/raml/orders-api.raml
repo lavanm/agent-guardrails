@@ -1,0 +1,63 @@
+#%RAML 1.0
+# Example MuleSoft API specification for an Orders API that is also exposed to AI agents as
+# MCP tools (one per resource and method). Import it with:
+#
+#   gateway-guardrails import raml examples/raml/orders-api.raml \
+#     --openid-config-url https://login.microsoftonline.com/<tenant>/v2.0/.well-known/openid-configuration \
+#     --audience api://orders-mcp
+title: Orders API
+version: v1
+baseUri: https://api.example.com/orders/{version}
+mediaType: application/json
+
+securitySchemes:
+  oauth_2_0:
+    description: Microsoft Entra ID, client credentials for agents.
+    type: OAuth 2.0
+    describedBy:
+      headers:
+        Authorization:
+          description: Bearer access token
+          type: string
+    settings:
+      accessTokenUri: https://login.microsoftonline.com/common/oauth2/v2.0/token
+      authorizationGrants: [client_credentials]
+      scopes: [orders:read, orders:write, orders:refund]
+
+traits:
+  client-id-required:
+    headers:
+      client_id: {type: string}
+      client_secret: {type: string}
+  rate-limited:
+    responses:
+      429:
+        description: Too many requests
+
+securedBy: [oauth_2_0: {scopes: [orders:read]}]
+
+/orders:
+  get:
+    description: List orders.
+    is: [client-id-required]
+  post:
+    description: Create an order.
+    is: [client-id-required, rate-limited]
+    securedBy: [oauth_2_0: {scopes: [orders:write]}]
+  /{orderId}:
+    get:
+      description: Get one order.
+      is: [client-id-required]
+    delete:
+      description: Cancel an order.
+      is: [client-id-required]
+      securedBy: [oauth_2_0: {scopes: [orders:write]}]
+    /refunds:
+      post:
+        description: Refund an order.
+        is: [client-id-required, rate-limited]
+        securedBy: [oauth_2_0: {scopes: [orders:refund]}]
+/health:
+  get:
+    description: Liveness check.
+    securedBy: [null]

@@ -24,9 +24,16 @@ def _mulesoft(text: str, **kwargs: object) -> ImportResult:
     return import_mulesoft(text, **kwargs)  # type: ignore[arg-type]
 
 
+def _raml(text: str, **kwargs: object) -> ImportResult:
+    from .raml import import_raml
+
+    return import_raml(text, **kwargs)  # type: ignore[arg-type]
+
+
 IMPORTERS: dict[str, Callable[..., ImportResult]] = {
     "apim": _apim,
     "mulesoft": _mulesoft,
+    "raml": _raml,
 }
 
 __all__ = ["IMPORTERS", "Finding", "FindingStatus", "ImportResult"]

@@ -17,7 +17,7 @@ Find out, from the code and the person:
 - **Runtime**: a Python ASGI app you can edit (use the middleware) or anything else (use the sidecar).
 - **Replicas**: more than one replica means rate limits need Redis.
 - **Existing gateway policies**: look for APIM policy XML (`<policies><inbound>…`) or MuleSoft
-  files with `apiVersion: gateway.mulesoft.com/v1alpha1`. Ask if none are in the repo; they are
+  files with `apiVersion: gateway.mulesoft.com/v1alpha1`, or RAML specs (first line `#%RAML 1.0`). Ask if none are in the repo; they are
   often in an infrastructure repo or exportable from the portal.
 
 ## 2. Create the policy
@@ -30,6 +30,8 @@ Install: `pip install 'gateway-guardrails[proxy,redis]'`.
 gateway-guardrails import apim path/to/policy.xml --name <service> -o guardrails.yaml
 gateway-guardrails import apim path/to/operation.xml --tool <tool_name> -o op.yaml   # operation scope
 gateway-guardrails import mulesoft path/to/flex.yaml --protocol a2a -o guardrails.yaml
+gateway-guardrails import raml path/to/api.raml --openid-config-url <idp>/.well-known/openid-configuration \
+  --audience <api-audience> [--tool-map tools.yaml] -o guardrails.yaml
 ```
 
 Exit code 3 means at least one `unsupported` finding. Do not hide it with `--fail-on never`

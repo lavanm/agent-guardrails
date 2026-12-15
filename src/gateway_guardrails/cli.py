@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import TextIO
 
+import yaml
 from pydantic import ValidationError
 
 from . import __version__
@@ -33,6 +34,10 @@ def main(argv: list[str] | None = None) -> int:
     imp.add_argument("--name", default=None, help="policy name (default: input file stem)")
     imp.add_argument("--protocol", choices=["mcp", "a2a"], default="mcp")
     imp.add_argument("--tool", help="APIM only: scope every rule to this MCP tool (operation-level policy)")
+    imp.add_argument("--openid-config-url", help="RAML only: your identity provider's OpenID configuration URL")
+    imp.add_argument("--issuer", action="append", default=[], help="RAML only: accepted token issuer (repeatable)")
+    imp.add_argument("--audience", action="append", default=[], help="RAML only: accepted token audience (repeatable)")
+    imp.add_argument("--tool-map", type=Path, help="RAML only: YAML mapping of 'METHOD /path' to MCP tool name")
     imp.add_argument("--findings", choices=["text", "json"], default="text", help="findings format on stderr")
     imp.add_argument(
         "--fail-on",
@@ -70,6 +75,18 @@ def _import(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
             err.write("--tool is only supported for apim\n")
             return 2
         kwargs["tool"] = args.tool
+    raml_options = (args.openid_config_url, args.issuer, args.audience, args.tool_map)
+    if any(raml_options) and args.source != "raml":
+        err.write("--openid-config-url, --issuer, --audience, and --tool-map are only supported for raml\n")
+        return 2
+    if args.source == "raml":
+        kwargs.update(openid_config_url=args.openid_config_url, issuers=args.issuer, audiences=args.audience)
+        if args.tool_map:
+            mapping = yaml.safe_load(args.tool_map.read_text(encoding="utf-8"))
+            if not isinstance(mapping, dict):
+                err.write("--tool-map must be a YAML mapping of 'METHOD /path' to tool name\n")
+                return 2
+            kwargs["tool_map"] = {str(k): str(v) for k, v in mapping.items()}
     try:
         result = IMPORTERS[args.source](text, **kwargs)
     except (ValueError, ValidationError) as exc:

@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
 - Azure API Management importer (`ip-filter`, `check-header`, `validate-jwt`,
   `validate-azure-ad-token`, `rate-limit` including per-operation limits, `rate-limit-by-key`,
   `quota`, `quota-by-key`).
+- MuleSoft RAML 1.0 importer: OAuth 2.0 `securedBy` scopes per method become per-tool scope
+  checks, client-ID schemes and traits become header requirements, `!include` is reported and
+  never followed; CLI options `--openid-config-url`, `--issuer`, `--audience`, `--tool-map`.
 - MuleSoft Flex Gateway importer (`rate-limiting-flex`, `jwt-validation-flex`,
   `ip-allowlist-flex`, `ip-blocklist-flex`).
 - Findings report with `exact` / `approximate` / `manual` / `unsupported` status and CI exit codes.
